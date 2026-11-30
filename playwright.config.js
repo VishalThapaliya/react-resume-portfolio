@@ -6,7 +6,7 @@ const testDir = defineBddConfig({
     steps: 'tests/step-definitions/**/*.js'
 })
 
-const baseURL = process.env.BASE_URL || 'http:127.0.0.1:5173';
+const baseURL = process.env.BASE_URL || 'http://127.0.0.1:5173';
 
 export default defineConfig({
     testDir,
