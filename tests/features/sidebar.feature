@@ -29,14 +29,14 @@ Feature: Sidebar
 
     @smoke
     Scenario: Keep contacts collapse initially on mobile
-        Given the viewport width is 390 pixels
+        Given the viewport width is "<390>" pixels
         Then the sidebar contacts should be hidden
         And the sidebar toggle should have the label "Show contacts"
         And the sidebar toggle should have aria-expanded set to "false"
 
     @smoke
     Scenario: Expand and collapse the sidebar
-        Given the viewport width is 390 pixels
+        Given the viewport width is "<390>" pixels
         When the visitor expands the sidebar
         Then the sidebar contacts should be visible
         And the sidebar toggle should have the label "Hide contacts"
@@ -47,13 +47,13 @@ Feature: Sidebar
         And the sidebar toggle should have aria-expanded set to "false"
 
     Scenario: Toggle the sidebar repeatedly
-        Given: the viewport width is 390 pixels
+        Given: the viewport width is "<390>" pixels
         When the visitor toggles the sidebar 4 times
         Then the sidebar contacts should be hidden
         And the sidebar toggle should have aria-expanded set to "false"
 
     Scenario Outline: Expand and collapse the sidebar using the keyboard
-        Given the viewport width is 390 pixels
+        Given the viewport width is "<390>" pixels
         When the visitor focuses the sidebar toggle and press "<key>"
         Then the sidebar contacts should be visible
         And the sidebar toggle should have aria-expanded set to "true"
@@ -64,7 +64,7 @@ Feature: Sidebar
             |   Space   |
         
     Scenario: Display a visible focus indicator on the sidebar toggle
-        Given the viewport width is 390 pixels
+        Given the viewport width is "<390>" pixels
         When the visitor focuses the sidebar toggle using the keyboard
         Then the sidebar toggle should have a visible focus indicator
 
@@ -88,3 +88,84 @@ Feature: Sidebar
         When the visitor collapses the sidebar
         And the visitor expands the sidebar
         Then the contact information should be visible
+
+    # Social media links
+
+    @smoke
+    Scenario: Display all social media links
+        Given the visitor expands the sidebar
+        Then the sidebar should display the following social links:
+            |   GitHub      |
+            |   LinkedIn    |
+            |   X           |
+            |   Xing        |
+
+    Scenario Outline: Verify social media link destinations
+        Given the visitor expands the sidebar
+        Then the "<social platform>" link should have the href "<url>"
+
+        Examples:
+            | social platform   |   url |
+            | GitHub            |   https://github.com/VishalThapaliya                      |
+            | LinkedIn          |   https://www.linkedin.com/in/bishal-thapaliya-571643109/ |
+            | X                 |   https://x.com/BishalThapaliy5                           |
+            | Xing              |   https://www.xing.com/profile/Bishal_Thapaliya           |
+
+    Scenario: Open social links in a new tab
+        Given the visitor expands the sidebar
+        Then all social links should open in a new tab
+
+    Scenario: Secure external social links
+        Given the visitor expands the sidebar
+        Then all social links should have rel attributes containing:
+            | noopener      |
+            | noreferrer    |
+
+    Scenario: Provide accessible names for social links
+        Given the visitor expands the sidebar
+        Then every social link should have an accessible name
+
+    # Responsive behaviour
+
+    Scenario Outline: Display the correct toggle layout at mobile widths
+        Given the viewport width is <width> pixels
+        Then the sidebar toggle should be visible
+        And the sidebar toggle should display the chevron icon as expected
+
+        Examples:
+            | width |
+            | 390   |
+            | 579   |
+
+    Scenario: Display the text toggle at the 580px breakpoint
+        Given the viewport width is "<580>" pixels
+        Then the sidebar toggle should be visible
+        And the sidebar toggle should display the "Show contacts" text
+        And the  sidebar toggle should not display the chevron icon
+
+    Scenario: Display contacts in a single column below 768px
+        Given the visitor expands the sidebar
+        And the viewport width is "<767>" pixels
+        Then the contact list should use a single-column layout
+
+    Scenario: Display contacts in two columns at 768px
+        Given the visitor expands the sidebar
+        And the viewport width is "<768>" pixels
+        Then the contact list should use a two-column layout
+
+    Scenario: Keep the sidebar collapsible at 1249px
+        Given the viewport width is "<1249>" pixels
+        Then the sidebar toggle should be visible
+        And the sidebar contacts should initially be hidden
+
+    Scenario: Keep the contacts permanently visible at 1250px
+        Given the viewport width is "<1250>" pixels
+        Then the sidebar toggle should be hidden
+        And the sidebar contacts should be visible
+    
+    Scenario: Display the full sidebar on desktop
+        Given the viewport width is "<1440>" pixels
+        Then the sidebar toggle should be hidden
+        And the sidebar contacts should be visible
+        And the contact list should use a single-column layout
+    
